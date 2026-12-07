@@ -82,6 +82,18 @@ class BillingHelper(private val act: Activity, private val onPremium: (Boolean) 
         }
     }
 
+    /** Prix affichés par Google Play (devise et format du pays de l'utilisateur). */
+    fun prices(): String {
+        val o = org.json.JSONObject()
+        for ((id, d) in products) {
+            val p = if (d.productType == BillingClient.ProductType.SUBS)
+                d.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
+            else d.oneTimePurchaseOfferDetails?.formattedPrice
+            if (p != null) o.put(id, p)
+        }
+        return o.toString()
+    }
+
     fun buy(sku: String) {
         val d = products[sku]
         if (!ready || d == null) {

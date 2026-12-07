@@ -15,6 +15,9 @@ class Bridge(private val a: MainActivity) {
     fun isPremium(): Boolean = Prefs.isPremium(a)
 
     @JavascriptInterface
+    fun prices(): String = a.billing.prices()
+
+    @JavascriptInterface
     fun purchase(sku: String) = a.runOnUiThread { a.billing.buy(sku) }
 
     @JavascriptInterface

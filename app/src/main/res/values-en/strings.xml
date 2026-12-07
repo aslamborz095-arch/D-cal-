@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Décalé</string>
+    <string name="billing_unavailable">Purchase unavailable right now. Try again in a moment.</string>
+    <string name="premium_ok">Premium activated. Thank you!</string>
+    <string name="channel_name">Daily plan</string>
+    <string name="widget_desc">Your next shift and the next step of your plan.</string>
+    <string name="channel_desc">Reminders for naps, caffeine, meals, bedtime and leaving.</string>
+</resources>
