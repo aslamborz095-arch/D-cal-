@@ -42,7 +42,7 @@ Tu travailles de nuit, en 12 h, en 3×8 ou en horaires décalés ? Décalé est 
 • Calcul de la paie
 • Export du planning vers Google Agenda, Samsung Agenda, Outlook
 • Analyse du sommeil par type de poste, historique 30 jours
-Mensuel 2,99 € · Annuel 19,99 € · À vie 39,99 €
+Mensuel 3,99 € · Annuel 24,99 € · À vie 49,99 €
 
 🔒 TES DONNÉES RESTENT À TOI
 Aucun compte. Aucune pub. Tout reste sur ton téléphone.
@@ -56,9 +56,9 @@ Décalé donne des conseils généraux issus de la recherche sur le travail post
 ## Produits intégrés (Play Console > Monétiser)
 | ID produit | Type | Prix |
 |---|---|---|
-| decale_monthly | Abonnement (base mensuelle, renouvellement auto) | 2,99 € |
-| decale_annual | Abonnement (base annuelle) + offre « essai gratuit 7 jours » (OBLIGATOIRE : l'appli l'annonce) | 19,99 € |
-| decale_lifetime | Produit unique (non consommable) | 39,99 € |
+| decale_monthly | Abonnement (base mensuelle, renouvellement auto) | 3,99 € |
+| decale_annual | Abonnement (base annuelle) + offre « essai gratuit 7 jours » (OBLIGATOIRE : l'appli l'annonce) | 24,99 € |
+| decale_lifetime | Produit unique (non consommable) | 49,99 € |
 
 ## Visuels
 - Icône : icone-512.png
