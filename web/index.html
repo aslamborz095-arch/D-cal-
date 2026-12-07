@@ -115,7 +115,7 @@ label.f{display:block;margin-bottom:12px}label.f span{display:block;font-size:12
 "use strict";
 /* ================= Données & stockage ================= */
 const KEY="decale.v1";
-const COLORS={J:"#f5b94a",M:"#4fd1a1",S:"#6aa7ff",N:"#9b8cff",R:"#3a4466",C:"#ff8fa3"};
+const COLORS={J:"#f5b94a",M:"#4fd1a1",S:"#6aa7ff",N:"#9b8cff",R:"#3a4466",C:"#ff8fa3",G:"#ff9f43"};
 const PRESETS=[
  {id:"2x12",name:"12 h : 2 jours, 2 nuits, 4 repos",desc:"Hôpitaux, sécurité, industrie",pattern:"JJNNRRRR",types:{J:["07:00","19:00"],N:["19:00","07:00"]}},
  {id:"3x8",name:"3×8 : matin, après-midi, nuit",desc:"Industrie, soins, logistique",pattern:"MMSSNNRRR",types:{M:["06:00","14:00"],S:["14:00","22:00"],N:["22:00","06:00"]}},
@@ -129,6 +129,7 @@ const BASE_TYPES={
  S:{label:"Après-midi",start:"14:00",end:"22:00",work:true},
  N:{label:"Nuit",start:"19:00",end:"07:00",work:true},
  R:{label:"Repos",work:false},
+ G:{label:"Garde 24 h",start:"08:00",end:"08:00",work:true},
  C:{label:"Congé",work:false}
 };
 const DEF={setup:false,tab:"today",
@@ -142,6 +143,7 @@ let S;
 function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=JSON.parse(JSON.stringify(DEF))}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
+for(const c in BASE_TYPES)if(!S.types[c])S.types[c]=JSON.parse(JSON.stringify(BASE_TYPES[c]));
 
 /* ================= Outils temps ================= */
 const $=s=>document.querySelector(s);
@@ -163,7 +165,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clea
 
 /* ================= Moteur planning ================= */
 function shiftOn(d){
-  const k=key(d); if(S.overrides[k]) return S.overrides[k];
+  const k=key(d),o=S.overrides[k]; if(o) return typeof o==="object"?o.c:o;
   if(!S.cycle.start) return "R";
   const diff=Math.round((day0(d)-fromKey(S.cycle.start))/864e5);
   const p=S.cycle.pattern,n=p.length; return p[((diff%n)+n)%n];
@@ -171,7 +173,8 @@ function shiftOn(d){
 const T=c=>S.types[c]||BASE_TYPES.R;
 const isWork=c=>!!T(c).work;
 function span(d,c){ /* début/fin absolus du poste */
-  const t=T(c); if(!t.work) return null;
+  if(!T(c).work) return null;
+  const o=S.overrides[key(d)],t=(o&&typeof o==="object"&&o.c===c)?o:T(c);
   const s=mins(t.start),e=mins(t.end);
   return {s:at(d,s),e:at(d,e<=s?e+1440:e)};
 }
@@ -304,24 +307,30 @@ function vPlan(){
   let cells="";const cnt={};let hours=0,nightH=0;
   for(let i=0;i<42;i++){const d=addD(first,i-off),c=shiftOn(d),inM=d.getMonth()===m;
     if(inM){cnt[c]=(cnt[c]||0)+1;const sp=span(d,c);if(sp){hours+=H(sp.e-sp.s);nightH+=nightHours(sp)}}
-    cells+=`<button class="day ${inM?"":"out"} ${key(d)===key(now)?"today":""} ${S.overrides[key(d)]?"ov":""}" onclick="editDay('${key(d)}')"><span>${d.getDate()}</span><span class="s" style="background:${COLORS[c]}33;color:${COLORS[c]}">${c==="R"?"·":c}</span></button>`;
+    cells+=`<button class="day ${inM?"":"out"} ${key(d)===key(now)?"today":""} ${S.overrides[key(d)]?"ov":""}" onclick="tapDay('${key(d)}')"><span>${d.getDate()}</span><span class="s" style="background:${COLORS[c]}33;color:${COLORS[c]}">${c==="R"?"·":c}</span></button>`;
     if(i>=34&&addD(first,i-off+1).getMonth()!==m&&(i+1)%7===0)break}
   const leg=Object.keys(S.types).filter(c=>cnt[c]).map(c=>`<span class="pill"><b style="color:${COLORS[c]}">●</b> ${esc(T(c).label)} · ${cnt[c]}</span>`).join(" ");
   app.innerHTML=`<div class="wrap">${header("Planning")}
   <div class="row between" style="margin:14px 0 10px"><button class="btn sec" style="width:auto;padding:9px 14px" onclick="mv(-1)">‹</button><b style="font-size:17px;text-transform:capitalize">${MOIS[m]} ${y}</b><button class="btn sec" style="width:auto;padding:9px 14px" onclick="mv(1)">›</button></div>
   <div class="cal">${["L","M","M","J","V","S","D"].map(x=>`<div class="h">${x}</div>`).join("")}${cells}</div>
   <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">${leg}</div>
+  <div class="card" style="margin-top:12px;padding:12px"><div class="row between"><b class="small">✏️ Saisie rapide</b>${paintC?'<button class="pill" onclick="paintC=null;vPlan()">Terminer</button>':''}</div><div class="small muted" style="margin:4px 0 8px">${paintC?"Touche les jours pour y mettre « "+esc(T(paintC).label)+" ».":"Planning différent chaque mois ? Choisis un poste puis touche les jours."}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(S.types).map(c=>`<button class="pill" style="${paintC===c?`background:${COLORS[c]};color:#111`:`color:${COLORS[c]}`}" onclick="paintC=paintC==='${c}'?null:'${c}';vPlan()">${esc(T(c).label)}</button>`).join("")}</div></div>
   <div class="grid2" style="margin-top:12px"><div class="stat"><span class="small muted">Heures travaillées</span><b>${fmtH(hours)}</b></div><div class="stat"><span class="small muted">Dont heures de nuit</span><b style="color:var(--vio)">${fmtH(nightH)}</b></div></div>
   <div class="grid2" style="margin-top:10px"><button class="btn sec" onclick="cycleSheet()">Modifier mon cycle</button><button class="btn sec" onclick="exportICS()">Exporter ${S.premium?"":"🔒"}</button></div>
+  <button class="btn sec" style="margin-top:10px" onclick="sharePlan()">📤 Partager mon planning (image)</button>
   <p class="tiny" style="margin-top:10px">Touche un jour pour le modifier (échange, congé, heures sup). Trait violet = jour modifié.</p></div>`;
 }
 function mv(n){calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);vPlan()}
+let paintC=null;
+function tapDay(k){if(paintC){const cur=shiftOn(fromKey(k));if(cur===paintC&&S.overrides[k])delete S.overrides[k];else S.overrides[k]=paintC;save();vPlan()}else editDay(k)}
 function editDay(k){
   const d=fromKey(k),cur=shiftOn(d);
   sheet(`<div class="grab"></div><h2 style="margin-top:0">${JL[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}</h2>
   ${Object.keys(S.types).map(c=>`<button class="opt ${c===cur?"on":""}" onclick="setDay('${k}','${c}')"><div class="row between"><span class="row"><b style="color:${COLORS[c]}">●</b> <b>${esc(T(c).label)}</b></span><span class="muted small">${T(c).work?T(c).start+" – "+T(c).end:""}</span></div></button>`).join("")}
+  ${isWork(cur)?(()=>{const sp=span(d,cur);return `<div class="card" style="margin:6px 0 10px"><b class="small">Horaires ce jour-là (heures sup, remplacement)</b><div class="row" style="margin-top:8px"><input type="time" id="hS" value="${hm(sp.s)}"><span class="muted">→</span><input type="time" id="hE" value="${hm(sp.e)}"></div><button class="btn sec" style="margin-top:10px" onclick="setHours('${k}','${cur}')">Appliquer ces horaires</button></div>`})():""}
   ${S.overrides[k]?`<button class="btn ghost" onclick="setDay('${k}',null)">Revenir au cycle</button>`:""}`);
 }
+function setHours(k,c){const a=$("#hS").value,b=$("#hE").value;if(!a||!b)return;S.overrides[k]={c,start:a,end:b};save();closeSheet();render();toast("Horaires du jour mis à jour")}
 function setDay(k,c){if(c)S.overrides[k]=c;else delete S.overrides[k];save();closeSheet();render();toast("Planning mis à jour")}
 
 /* ---------- Sommeil ---------- */
@@ -416,7 +425,7 @@ function vSet(){
    <div><span>Sauvegarder (fichier)</span><button class="pill" onclick="backup()">Exporter</button></div>
    <div><span>Restaurer une sauvegarde</span><label class="pill" style="cursor:pointer">Importer<input type="file" accept="application/json" class="hide" onchange="restoreFile(this.files[0])"></label></div>
    <div><span>Tout effacer</span><button class="pill" style="color:var(--red)" onclick="wipe()">Effacer</button></div></div>
-  <p class="tiny" style="margin-top:14px">Décalé v1.0 · Données stockées uniquement sur ton téléphone. Aucun compte, aucun suivi.<br>Les conseils sont généraux et ne remplacent pas un avis médical.</p></div>`;
+  <p class="tiny" style="margin-top:14px">Décalé v1.1 · Données stockées uniquement sur ton téléphone. Aucun compte, aucun suivi.<br>Les conseils sont généraux et ne remplacent pas un avis médical.</p></div>`;
 }
 function setT(c,f,v){S.types[c][f]=v;save();toast("Horaire mis à jour")}
 function backup(){dl("decale-sauvegarde-"+key(new Date())+".json",JSON.stringify(S),"application/json")}
@@ -440,14 +449,25 @@ function exportICS(){
 
 /* ---------- Cycle ---------- */
 function cycleSheet(){
-  sheet(`<div class="grab"></div><h2 style="margin-top:0">Ton rythme de travail</h2>${presetList()}<button class="btn" style="margin-top:6px" onclick="closeSheet();obStep=2;S.setup=false;render()">Continuer</button>`);
+  sheet(`<div class="grab"></div><h2 style="margin-top:0">Ton rythme de travail</h2>${presetList()}<button class="btn" style="margin-top:6px" onclick="closeSheet();S.setup=false;nextCycle()">Continuer</button>`);
+}
+function nextCycle(){obIdx=0;if(selP==="perso"){bseq=S.cycle.preset==="perso"?S.cycle.pattern.slice():[];obStep=9}else{applyPreset(selP);obStep=2}render()}
+let bseq=[];
+function builder(){
+  const ks=Object.keys(S.types);
+  app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">CYCLE PERSONNALISÉ</p><h1>Compose ton cycle</h1><p class="muted" style="margin-bottom:14px">Ajoute les jours dans l'ordre, jusqu'à ce que le cycle recommence. Touche un jour pour le retirer.</p>
+  <div class="card" style="min-height:70px"><div class="pat" style="gap:6px;margin:0">${bseq.map((c,i)=>`<button onclick="bseq.splice(${i},1);builder()" style="padding:9px 0;width:40px;border-radius:9px;font-weight:800;background:${COLORS[c]}33;color:${COLORS[c]}">${c}<div style="font-size:9px;opacity:.8">J${i+1}</div></button>`).join("")||'<span class="muted small">Ton cycle est vide.</span>'}</div><div class="tiny" style="margin-top:8px">${bseq.length} jour${bseq.length>1?"s":""} · max 56</div></div>
+  <div class="grid2" style="margin-top:12px">${ks.map(c=>`<button class="btn sec" style="justify-content:flex-start" onclick="if(bseq.length<56){bseq.push('${c}');builder()}"><b style="color:${COLORS[c]}">＋</b> ${esc(T(c).label)}</button>`).join("")}</div>
+  <div class="tip" style="margin-top:12px"><i>💡</i><div class="small">Planning qui change chaque mois ? Mets juste « Repos », puis utilise la <b>saisie rapide</b> dans l'onglet Planning.</div></div>
+  <button class="btn" style="margin-top:8px" onclick="if(!bseq.length)return toast('Ajoute au moins un jour');S.cycle.preset='perso';S.cycle.pattern=bseq.slice();obStep=2;render()">Continuer</button>
+  <button class="btn ghost" onclick="obStep=1;render()">Retour</button></div>`;
 }
 let selP=S.cycle.preset||"2x12";
 function presetList(){
-  return PRESETS.map(p=>`<button class="opt ${selP===p.id?"on":""}" onclick="selP='${p.id}';this.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));this.classList.add('on')"><b>${p.name}</b><div class="small muted">${p.desc}</div><div class="pat">${p.pattern.split("").map(c=>`<span style="background:${COLORS[c]}33;color:${COLORS[c]}">${c}</span>`).join("")}</div></button>`).join("");
+  return [...PRESETS,{id:"perso",name:"Personnalisé",desc:"Compose ton propre cycle ou ton planning libre",pattern:S.cycle.preset==="perso"?S.cycle.pattern.join(""):""}].map(p=>`<button class="opt ${selP===p.id?"on":""}" onclick="selP='${p.id}';this.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));this.classList.add('on')"><b>${p.name}</b><div class="small muted">${p.desc}</div><div class="pat">${p.pattern.split("").map(c=>`<span style="background:${COLORS[c]}33;color:${COLORS[c]}">${c}</span>`).join("")}</div></button>`).join("");
 }
 function applyPreset(id){
-  const p=PRESETS.find(x=>x.id===id);S.cycle.preset=id;S.cycle.pattern=p.pattern.split("");
+  const p=PRESETS.find(x=>x.id===id);if(!p)return;S.cycle.preset=id;S.cycle.pattern=p.pattern.split("");
   Object.entries(p.types).forEach(([c,[a,b]])=>{S.types[c].start=a;S.types[c].end=b});
 }
 
@@ -459,8 +479,9 @@ function onboarding(){
    <p class="muted" style="margin:14px 0 26px">L'appli des travailleurs de nuit et en horaires postés.</p>
    ${[["📅","Ton planning en 30 secondes","Cycles 12 h, 3×8, nuits fixes, 2-2-3…"],["🌙","Un plan sommeil chaque jour","Siestes, caféine, lumière, repas : quoi faire et quand."],["💶","Ta paie de nuit calculée","Heures de nuit, dimanches et primes."]].map(f=>`<div class="feat"><i>${f[0]}</i><div><b>${f[1]}</b><div class="small muted">${f[2]}</div></div></div>`).join("")}
    <button class="btn" style="margin-top:22px" onclick="obStep=1;render()">Commencer</button></div>`;return}
-  if(obStep===1){app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">ÉTAPE 1 / 3</p><h1>Quel est ton rythme ?</h1><p class="muted" style="margin-bottom:16px">Tu pourras ajuster les horaires ensuite.</p><div>${presetList()}</div><button class="btn" style="margin-top:8px" onclick="applyPreset(selP);obStep=2;obIdx=0;render()">Continuer</button></div>`;return}
-  if(obStep===2){if(S.cycle.preset!==selP)applyPreset(selP);const p=S.cycle.pattern;
+  if(obStep===1){app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">ÉTAPE 1 / 3</p><h1>Quel est ton rythme ?</h1><p class="muted" style="margin-bottom:16px">Tu pourras ajuster les horaires ensuite.</p><div>${presetList()}</div><button class="btn" style="margin-top:8px" onclick="nextCycle()">Continuer</button></div>`;return}
+  if(obStep===9)return builder();
+  if(obStep===2){if(S.cycle.preset!==selP&&selP!=="perso")applyPreset(selP);const p=S.cycle.pattern;
    app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">ÉTAPE 2 / 3</p><h1>Et aujourd'hui ?</h1><p class="muted" style="margin-bottom:16px">Touche la case qui correspond à <b>aujourd'hui</b> dans ton cycle.</p>
    <div class="pat" id="pp" style="gap:8px">${p.map((c,i)=>`<button data-i="${i}" style="padding:12px 0;width:46px;border-radius:10px;font-weight:800;background:${COLORS[c]}${i===obIdx?"":"33"};color:${i===obIdx?"#111":COLORS[c]};border:2px solid ${i===obIdx?"#fff":"transparent"}">${c}<div style="font-size:9px;opacity:.8">J${i+1}</div></button>`).join("")}</div>
    <div class="card" style="margin-top:16px">${Object.keys(S.types).filter(c=>p.includes(c)&&S.types[c].work).map(c=>`<div class="row between" style="margin-bottom:8px"><span class="row"><b style="color:${COLORS[c]}">●</b>${esc(T(c).label)}</span><span class="row"><input type="time" style="width:104px;padding:7px" value="${T(c).start}" onchange="S.types['${c}'].start=this.value"><span class="muted">→</span><input type="time" style="width:104px;padding:7px" value="${T(c).end}" onchange="S.types['${c}'].end=this.value"></span></div>`).join("")}</div>
@@ -472,16 +493,17 @@ function onboarding(){
    <label class="f"><span>Naturellement, tu es plutôt…</span><select id="oK"><option value="matin">Du matin</option><option value="neutre" selected>Entre les deux</option><option value="soir">Du soir</option></select></label>
    <button class="btn" style="margin-top:10px" onclick="finishOb()">Voir mon plan</button></div>`;return}
 }
-function finishOb(){S.profile.name=$("#oN").value.trim();S.profile.sleep=Math.min(10,Math.max(5,parseFloat($("#oS").value)||7.5));S.profile.commute=parseInt($("#oC").value)||0;S.profile.chrono=$("#oK").value;S.setup=true;S.tab="today";obStep=0;save();render();toast("Ton plan est prêt ✨");if(window.Android&&Android.askNotif)Android.askNotif()}
+function finishOb(){S.profile.name=$("#oN").value.trim();S.profile.sleep=Math.min(10,Math.max(5,parseFloat($("#oS").value)||7.5));S.profile.commute=parseInt($("#oC").value)||0;S.profile.chrono=$("#oK").value;S.setup=true;S.tab="today";obStep=0;save();render();toast("Ton plan est prêt ✨");if(window.Android&&Android.askNotif)Android.askNotif();if(!S.premium)setTimeout(()=>paywall(true),2500)}
 
 /* ================= Premium ================= */
-const OFFERS=[{id:"decale_annual",t:"Annuel",p:"19,99 €",s:"soit 1,67 €/mois",best:"-44 %"},{id:"decale_monthly",t:"Mensuel",p:"2,99 €",s:"par mois, sans engagement"},{id:"decale_lifetime",t:"À vie",p:"39,99 €",s:"paiement unique"}];
+const OFFERS=[{id:"decale_annual",t:"Annuel",p:"19,99 €",s:"7 jours offerts, puis 1,67 €/mois",best:"-44 %"},{id:"decale_monthly",t:"Mensuel",p:"2,99 €",s:"par mois, sans engagement"},{id:"decale_lifetime",t:"À vie",p:"39,99 €",s:"paiement unique"}];
 let selO="decale_annual";
-function paywall(){
-  sheet(`<div class="grab"></div><div style="text-align:center"><div style="font-size:38px">★</div><h2 style="margin:4px 0 4px">Décalé Premium</h2><p class="small muted" style="margin-bottom:16px">Prends le contrôle de tes horaires.</p></div>
+function paywall(intro){
+  sheet(`<div class="grab"></div><div style="text-align:center"><div style="font-size:38px">★</div><h2 style="margin:4px 0 4px">${intro?"Essaie Premium 7 jours":"Décalé Premium"}</h2><p class="small muted" style="margin-bottom:16px">${intro?"Gratuit pendant 7 jours avec l'offre annuelle. Annule quand tu veux.":"Prends le contrôle de tes horaires."}</p></div>
   ${[["💶","Calcul de paie","Heures de nuit, dimanches, primes, mois par mois."],["📲","Export vers ton agenda","Google Agenda, Samsung, Outlook : 120 jours en un clic."],["📊","Analyse du sommeil","Impact de chaque type de poste, historique 30 jours."],["❤️","Soutiens un dev indépendant","Sans pub, sans revente de données."]].map(f=>`<div class="feat"><i>${f[0]}</i><div><b>${f[1]}</b><div class="small muted">${f[2]}</div></div></div>`).join("")}
   <div style="margin-top:14px" id="offs">${OFFERS.map(o=>`<button class="price ${o.id===selO?"on":""}" data-o="${o.id}">${o.best?`<em>${o.best}</em>`:""}<div class="row between"><b>${o.t}</b><b>${o.p}</b></div><div class="small muted">${o.s}</div></button>`).join("")}</div>
   <button class="btn" onclick="buy()">Continuer</button>
+  ${intro?'<button class="btn ghost" onclick="closeSheet()">Plus tard</button>':""}
   <p class="tiny" style="text-align:center;margin-top:10px">Annulable à tout moment depuis Google Play.</p>`);
   document.querySelectorAll("#offs .price").forEach(b=>b.onclick=()=>{selO=b.dataset.o;document.querySelectorAll("#offs .price").forEach(x=>x.classList.toggle("on",x===b))});
 }
@@ -508,7 +530,33 @@ function syncReminders(){
   try{Android.scheduleReminders(JSON.stringify(out.slice(0,20)))}catch(e){}
 }
 function toggleRem(on){S.reminders=on;save();syncReminders();toast(on?"Rappels activés":"Rappels désactivés");if(on&&window.Android&&Android.askNotif)Android.askNotif()}
-const _render=render;render=function(){_render();if(S.setup)syncReminders()};
+const _render=render;render=function(){_render();if(S.setup){syncReminders();askReview()}};
+function askReview(){
+  if(S.reviewAsked||!(window.Android&&Android.askReview))return;
+  if(Date.now()-S.installed<4*864e5||S.sleepLog.length<2)return;
+  S.reviewAsked=true;save();setTimeout(()=>{try{Android.askReview()}catch(e){}},1500);
+}
+function sharePlan(){
+  const m=calM||new Date(),y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),off=(first.getDay()+6)%7,days=new Date(y,mo+1,0).getDate();
+  const W=1080,Hh=1350,cv=document.createElement("canvas");cv.width=W;cv.height=Hh;const g=cv.getContext("2d");
+  const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,"#1d2650");gr.addColorStop(1,"#0b0f1a");g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  const F=(w,s)=>w+" "+s+"px system-ui,-apple-system,Roboto,sans-serif";
+  g.fillStyle="#ffd68a";g.font=F(800,64);g.fillText("Mon planning",60,120);
+  g.fillStyle="#eef1fa";g.font=F(600,44);g.fillText(MOIS[mo].replace(/^./,c=>c.toUpperCase())+" "+y,60,185);
+  const cw=(W-120-6*12)/7,ch=150,top=250;
+  g.font=F(700,28);g.fillStyle="#6c7697";["L","M","M","J","V","S","D"].forEach((x,i)=>g.fillText(x,60+i*(cw+12)+cw/2-9,top-14));
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  for(let i=0;i<days;i++){const d=new Date(y,mo,i+1),c=shiftOn(d),p=off+i,x=60+(p%7)*(cw+12),yy=top+Math.floor(p/7)*(ch+12),col=COLORS[c]||"#3a4466";
+    rr(x,yy,cw,ch,18);g.fillStyle=c==="R"?"#151c31":col+"40";g.fill();g.strokeStyle=c==="R"?"#26304f":col;g.lineWidth=3;g.stroke();
+    g.fillStyle="#eef1fa";g.font=F(700,32);g.fillText(String(i+1),x+14,yy+44);
+    if(c!=="R"){g.fillStyle=col;g.font=F(800,48);g.fillText(c,x+cw/2-16,yy+115)}}
+  let lx=60;const ly=top+6*(ch+12)+40;g.font=F(600,30);
+  Object.keys(S.types).filter(c=>c!=="R"&&S.cycle.pattern.concat(Object.values(S.overrides).map(o=>typeof o==="object"?o.c:o)).includes(c)).forEach(c=>{g.fillStyle=COLORS[c];g.fillText("● "+T(c).label,lx,ly);lx+=g.measureText("● "+T(c).label).width+40});
+  g.fillStyle="#a3acc6";g.font=F(600,30);g.fillText("Fait avec Décalé · planning, sommeil, paie · Google Play",60,Hh-50);
+  const url=cv.toDataURL("image/png"),name="planning-"+y+"-"+pad(mo+1)+".png";
+  if(window.Android&&Android.saveImage){Android.saveImage(name,url.split(",")[1]);return}
+  sheet(`<div class="grab"></div><h2 style="margin-top:0">Ton planning</h2><img src="${url}" style="width:100%;border-radius:14px"><p class="tiny" style="margin-top:8px">Appui long sur l'image pour l'enregistrer ou la partager.</p>`);
+}
 /* mode démo : ?premium=1 */
 if(/[?&]premium=1/.test(location.search)){S.premium=true;save()}
 

@@ -91,7 +91,7 @@ class BillingHelper(private val act: Activity, private val onPremium: (Boolean) 
         }
         val b = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d)
         if (d.productType == BillingClient.ProductType.SUBS) {
-            val offer = d.subscriptionOfferDetails?.firstOrNull() ?: run { toast(act.getString(R.string.billing_unavailable)); return }
+            val offer = d.subscriptionOfferDetails?.maxByOrNull { it.pricingPhases.pricingPhaseList.size } ?: run { toast(act.getString(R.string.billing_unavailable)); return }
             b.setOfferToken(offer.offerToken)
         }
         client.launchBillingFlow(act, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(b.build())).build())

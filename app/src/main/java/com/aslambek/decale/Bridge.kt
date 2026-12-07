@@ -5,6 +5,8 @@ import android.content.Intent
 import android.webkit.JavascriptInterface
 import androidx.core.content.FileProvider
 import java.io.File
+import android.util.Base64
+import com.google.android.play.core.review.ReviewManagerFactory
 
 /** Pont exposé à la page sous le nom window.Android. */
 class Bridge(private val a: MainActivity) {
@@ -23,6 +25,29 @@ class Bridge(private val a: MainActivity) {
 
     @JavascriptInterface
     fun scheduleReminders(json: String) = Reminders.schedule(a, json)
+
+    /** Demande d'avis Google Play (le système décide s'il l'affiche). */
+    @JavascriptInterface
+    fun askReview() = a.runOnUiThread {
+        val m = ReviewManagerFactory.create(a)
+        m.requestReviewFlow().addOnCompleteListener { t -> if (t.isSuccessful) m.launchReviewFlow(a, t.result) }
+    }
+
+    /** Partage d'une image PNG (planning du mois). */
+    @JavascriptInterface
+    fun saveImage(name: String, b64: String) {
+        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val dir = File(a.cacheDir, "exports").apply { mkdirs() }
+        val f = File(dir, safe).apply { writeBytes(Base64.decode(b64, Base64.DEFAULT)) }
+        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            setType("image/png")
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, "Mon planning, fait avec Décalé")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        a.runOnUiThread { a.startActivity(Intent.createChooser(send, "Partager mon planning")) }
+    }
 
     /** Partage d'un fichier (sauvegarde .json, planning .ics) via la feuille de partage Android. */
     @JavascriptInterface
