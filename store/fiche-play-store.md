@@ -29,6 +29,7 @@ Tu travailles de nuit, en 12 h, en 3×8 ou en horaires décalés ? Décalé est 
 • Rappels en notification, au bon moment
 
 😴 SUIVI DU SOMMEIL
+• Suivi du cycle menstruel (optionnel) : conseils sommeil et vigilance adaptés à chaque phase, alerte si le travail de nuit dérègle ton cycle
 • Note tes sommeils et tes siestes en 5 secondes
 • Ta dette de sommeil sur 7 jours
 • Une vigilance estimée pour savoir quand faire attention (trajet, conduite)

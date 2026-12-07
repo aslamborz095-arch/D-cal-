@@ -7,6 +7,9 @@ Décalé est éditée par Aslambek Khankarov, développeur indépendant.
 ## Tes données personnelles
 Décalé ne demande pas de compte. Ton planning, tes horaires, ton journal de sommeil et tes paramètres de paie sont enregistrés **uniquement sur ton téléphone** et ne sont jamais envoyés à nos serveurs. Ils sont supprimés si tu désinstalles l'application ou si tu touches « Tout effacer ».
 
+## Suivi du cycle (optionnel)
+Si tu l'actives, les dates de tes règles sont des données de santé : elles restent **uniquement sur ton téléphone**, ne sont jamais transmises à nous ni aux partenaires publicitaires, et sont supprimées avec « Tout effacer » ou la désinstallation.
+
 ## Publicité (version gratuite)
 La version gratuite affiche une bannière publicitaire fournie par **Google AdMob**. Pour cela, Google peut collecter des identifiants de l'appareil (identifiant publicitaire), l'adresse IP, des informations techniques et des données d'interaction avec les annonces, afin d'afficher, mesurer et, si tu l'acceptes, personnaliser les annonces.
 - Dans l'Espace économique européen et au Royaume-Uni, ton consentement est demandé au premier lancement (outil de Google). Tu peux le modifier à tout moment : Réglages > Choix de confidentialité (pubs).

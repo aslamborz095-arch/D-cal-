@@ -21,6 +21,7 @@ Working nights, 12-hour shifts or rotating 3×8? Décalé is built for you.
 • Reminders at the right time + home screen widget
 
 😴 SLEEP TRACKING
+• Optional period tracking: sleep and alertness tips adapted to each phase, alert if night work disrupts your cycle
 • Log sleep and naps in 5 seconds
 • 7-day sleep debt and estimated alertness
 
