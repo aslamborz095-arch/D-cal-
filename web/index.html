@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>Décalé — Planning, sommeil, paie</title>
+<style>
+:root{
+  --bg:#0b0f1a;--bg2:#111729;--card:#151c31;--card2:#1b2440;--line:#26304f;
+  --tx:#eef1fa;--tx2:#a3acc6;--tx3:#6c7697;
+  --acc:#f5b94a;--acc2:#ffd68a;--blue:#6aa7ff;--vio:#9b8cff;--grn:#4fd1a1;--red:#ff6b7a;
+  --r:18px;--safe:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+body{padding-bottom:calc(84px + var(--safe))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px}
+h1{font-size:26px;letter-spacing:-.02em}
+h2{font-size:18px;margin:22px 0 10px;letter-spacing:-.01em}
+.muted{color:var(--tx2)}.small{font-size:13px}.tiny{font-size:11.5px;color:var(--tx3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;font-weight:650;background:var(--acc);color:#1a1205;width:100%}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.ghost{background:none;color:var(--tx2);font-weight:500}
+.btn:active{transform:scale(.98)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:650;background:var(--card2);color:var(--tx2)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.logo i{width:26px;height:26px;border-radius:8px;background:radial-gradient(circle at 35% 35%,var(--acc2),var(--acc) 55%,#b9771a);box-shadow:0 0 18px #f5b94a55;display:block;position:relative}
+.logo i:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--bg);top:-2px;right:-3px}
+/* hero */
+.hero{background:linear-gradient(150deg,#1d2650,#151c31 60%);border:1px solid #2c3866;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#f5b94a33,transparent 70%)}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-weight:700;font-size:13px}
+/* timeline */
+.tl{position:relative;margin-left:8px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;padding:0 0 14px 26px}
+.ev .dot{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 2px currentColor;background:currentColor}
+.ev.past{opacity:.45}
+.ev.now .dot{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px transparent}}
+.ev b{display:block}.ev .t{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--tx2)}
+/* gauge */
+.gauge{height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.gauge>span{display:block;height:100%;border-radius:99px;transition:width .6s}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:#0d1222ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + var(--safe));z-index:20}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--tx3);padding:4px 10px;border-radius:12px;min-width:60px}
+nav button.on{color:var(--acc)}
+nav svg{width:23px;height:23px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{font-size:11px;color:var(--tx3);text-align:center;padding-bottom:2px}
+.day{aspect-ratio:1/1.12;border-radius:11px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.day.out{opacity:.3}.day.today{outline:2px solid var(--acc)}
+.day .s{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px}
+.day.ov{box-shadow:inset 0 -3px 0 var(--vio)}
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:7px;height:120px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(var(--vio),#6a5ee0);min-height:3px}
+.bars i.lo{background:linear-gradient(var(--red),#c0485a)}
+.bars small{font-size:10px;color:var(--tx3)}
+/* sheet */
+.ov-bg{position:fixed;inset:0;background:#0009;z-index:40;display:none;align-items:flex-end;justify-content:center}
+.ov-bg.on{display:flex}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:20px 16px calc(20px + var(--safe));animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:-8px auto 14px}
+label.f{display:block;margin-bottom:12px}label.f span{display:block;font-size:12.5px;color:var(--tx2);margin-bottom:5px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin-bottom:9px}
+.opt.on{border-color:var(--acc);background:#2a2412}
+.pat{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pat span{font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px}
+.list>*{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.list>*:last-child{border:0}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--acc);background:#2a2412;padding:3px 8px;border-radius:99px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:11px 16px;border-radius:12px;z-index:60;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+.stars button{font-size:24px;color:var(--line)}.stars button.on{color:var(--acc)}
+.price{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin-bottom:9px;position:relative}
+.price.on{border-color:var(--acc);background:#2a2412}
+.price em{position:absolute;right:12px;top:-9px;background:var(--grn);color:#062;font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}
+.feat{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.feat i{flex:none;width:22px;height:22px;border-radius:7px;background:#2a2412;color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.ob{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}
+.tip{display:flex;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.tip i{font-style:normal;font-size:19px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" class="hide">
+  <button data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Aujourd'hui</button>
+  <button data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Planning</button>
+  <button data-t="sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Sommeil</button>
+  <button data-t="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 6V5M18 6V5"/></svg>Paie</button>
+  <button data-t="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+</nav>
+<div class="ov-bg" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= Données & stockage ================= */
+const KEY="decale.v1";
+const COLORS={J:"#f5b94a",M:"#4fd1a1",S:"#6aa7ff",N:"#9b8cff",R:"#3a4466",C:"#ff8fa3"};
+const PRESETS=[
+ {id:"2x12",name:"12 h : 2 jours, 2 nuits, 4 repos",desc:"Hôpitaux, sécurité, industrie",pattern:"JJNNRRRR",types:{J:["07:00","19:00"],N:["19:00","07:00"]}},
+ {id:"3x8",name:"3×8 : matin, après-midi, nuit",desc:"Industrie, soins, logistique",pattern:"MMSSNNRRR",types:{M:["06:00","14:00"],S:["14:00","22:00"],N:["22:00","06:00"]}},
+ {id:"nuit5",name:"Nuits fixes 5/2",desc:"Veilleurs, agents de nuit, boulangerie",pattern:"NNNNNRR",types:{N:["21:00","06:00"]}},
+ {id:"223",name:"12 h de nuit : 2-2-3",desc:"Sûreté, surveillance, police",pattern:"NNRRNNNRRNNRRR",types:{N:["19:00","07:00"]}},
+ {id:"jour",name:"Jour / nuit alternés par semaine",desc:"Rotation hebdomadaire",pattern:"JJJJJRRNNNNNRR",types:{J:["07:00","15:00"],N:["21:00","05:00"]}},
+];
+const BASE_TYPES={
+ J:{label:"Jour",start:"07:00",end:"19:00",work:true},
+ M:{label:"Matin",start:"06:00",end:"14:00",work:true},
+ S:{label:"Après-midi",start:"14:00",end:"22:00",work:true},
+ N:{label:"Nuit",start:"19:00",end:"07:00",work:true},
+ R:{label:"Repos",work:false},
+ C:{label:"Congé",work:false}
+};
+const DEF={setup:false,tab:"today",
+ profile:{name:"",sleep:7.5,chrono:"neutre",commute:30},
+ types:JSON.parse(JSON.stringify(BASE_TYPES)),
+ cycle:{preset:"2x12",pattern:"JJNNRRRR".split(""),start:null},
+ overrides:{},sleepLog:[],
+ pay:{rate:12.5,nightStart:"21:00",nightEnd:"06:00",nightPct:25,sunPct:0,bonusNight:0},
+ premium:false,installed:Date.now()};
+let S;
+function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=JSON.parse(JSON.stringify(DEF))}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+
+/* ================= Outils temps ================= */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fromKey=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const mins=hm=>{const[h,m]=hm.split(":").map(Number);return h*60+m};
+const at=(d,m)=>new Date(day0(d).getTime()+m*60000); /* m peut dépasser 1440 ou être négatif */
+const hm=t=>pad(t.getHours())+":"+pad(t.getMinutes());
+const H=ms=>ms/3600000;
+const fmtH=h=>{const s=h<0?"-":"";h=Math.abs(h);const a=Math.floor(h),b=Math.round((h-a)*60);return s+a+"h"+(b?pad(b):"")};
+const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+
+/* ================= Moteur planning ================= */
+function shiftOn(d){
+  const k=key(d); if(S.overrides[k]) return S.overrides[k];
+  if(!S.cycle.start) return "R";
+  const diff=Math.round((day0(d)-fromKey(S.cycle.start))/864e5);
+  const p=S.cycle.pattern,n=p.length; return p[((diff%n)+n)%n];
+}
+const T=c=>S.types[c]||BASE_TYPES.R;
+const isWork=c=>!!T(c).work;
+function span(d,c){ /* début/fin absolus du poste */
+  const t=T(c); if(!t.work) return null;
+  const s=mins(t.start),e=mins(t.end);
+  return {s:at(d,s),e:at(d,e<=s?e+1440:e)};
+}
+function isNight(c){const t=T(c);if(!t.work)return false;const s=mins(t.start),e=mins(t.end);return (e<=s&&s>=17*60)||s>=21*60||s<3*60}
+function bedDefault(){return {neutre:23*60,matin:22*60,soir:24*60}[S.profile.chrono]||23*60}
+const SL=()=>S.profile.sleep*60, CM=()=>+S.profile.commute||0;
+
+/* Plan d'une journée : liste d'événements datés */
+function planFor(d){
+  const c=shiftOn(d),pc=shiftOn(addD(d,-1)),nc=shiftOn(addD(d,1));
+  const ev=[],P=(t,ic,ti,tx,col)=>ev.push({t,ic,ti,tx,col});
+  const sp=span(d,c);
+  if(sp&&isNight(c)){
+    const first=!isNight(pc), last=!isNight(nc);
+    const sleepStart=new Date(sp.e.getTime()+(CM()+30)*60000);
+    if(first){
+      P(new Date(sp.s-4.5*36e5),"😴","Sieste de préparation · 90 min","1re nuit : une sieste longue en fin d'après-midi réduit la dette de sommeil.","#9b8cff");
+    }else{
+      P(new Date(sp.s-3*36e5),"⚡","Sieste flash · 20 min (option)","Courte, pour ne pas entrer en sommeil profond.","#9b8cff");
+    }
+    P(new Date(sp.s-90*60000),"🍽️","Repas principal","Mange complet avant le poste : protéines + féculents.","#4fd1a1");
+    P(sp.s,"🌙","Début du poste "+T(c).label,hm(sp.s)+" → "+hm(sp.e)+" · lumière vive pendant la 1re moitié.",COLORS[c]||"#9b8cff");
+    const mid=new Date((sp.s.getTime()+sp.e.getTime())/2);
+    P(new Date(Math.min(mid.getTime(),sleepStart-6*36e5)),"☕","Dernière caféine","Au-delà, elle gênera ton sommeil de "+hm(sleepStart)+".","#f5b94a");
+    P(new Date(mid.getTime()+30*60000),"🥗","Collation légère","Évite les repas lourds entre 0 h et 6 h : digestion au ralenti.","#4fd1a1");
+    P(sp.e,"🕶️","Fin de poste · trajet à l'abri de la lumière","Lunettes de soleil sur le trajet : la lumière du matin réveille l'horloge.",COLORS[c]||"#9b8cff");
+    if(!last){
+      P(sleepStart,"🛏️","Sommeil principal · "+fmtH(S.profile.sleep),"Chambre noire, fraîche (18 °C), téléphone en silencieux. Réveil "+hm(new Date(sleepStart.getTime()+SL()*60000))+".","#6aa7ff");
+    }else{
+      P(sleepStart,"🛏️","Sommeil de récupération · 4 h","Dernière nuit : dors court le matin pour pouvoir dormir ce soir.","#6aa7ff");
+      P(new Date(sleepStart.getTime()+4*36e5),"☀️","Lever + lumière du jour","Sors dehors 30 min : c'est le signal le plus fort pour te recaler.","#f5b94a");
+    }
+  }else if(sp){
+    const s=mins(T(c).start);
+    let wake = s>=11*60 ? at(d,bedDefault()-1440+SL()+60) : new Date(sp.s-(CM()+60)*60000);
+    if(s<11*60 && !isNight(pc)) P(new Date(wake-SL()*60000),"🛏️","Coucher","Pour "+fmtH(S.profile.sleep)+" de sommeil avant le poste de "+T(c).start+".","#6aa7ff");
+    P(wake,"⏰","Réveil","Lumière forte dès le lever.","#f5b94a");
+    P(sp.s,"🔆","Début du poste "+T(c).label,hm(sp.s)+" → "+hm(sp.e),COLORS[c]||"#f5b94a");
+    const late=mins(T(c).end)>=21*60||mins(T(c).end)<3*60;
+    const bed= late ? new Date(sp.e.getTime()+(CM()+60)*60000) : at(d,bedDefault());
+    P(new Date(bed-6*36e5),"☕","Dernière caféine","Après, préfère eau ou tisane.","#f5b94a");
+    P(sp.e,"🏁","Fin de poste","Décompresse : écrans en mode nuit.",COLORS[c]||"#f5b94a");
+    if(!isWork(nc)||!isNight(nc)) if(late||!isWork(nc)) P(bed,"🛏️","Coucher","Vise "+fmtH(S.profile.sleep)+" de sommeil.","#6aa7ff");
+  }else{
+    if(isNight(nc)){
+      P(at(d,9*60+30),"⏰","Réveil tardif","Demain c'est nuit : décale doucement ton horloge.","#f5b94a");
+      P(at(d,bedDefault()+90),"🛏️","Coucher tardif conseillé","Te coucher plus tard prépare la 1re nuit.","#6aa7ff");
+    }else if(!isNight(pc)){
+      P(at(d,bedDefault()-1440+SL()+15),"⏰","Réveil","Jour de repos : garde des horaires réguliers.","#f5b94a");
+      P(at(d,bedDefault()),"🛏️","Coucher","Régularité = meilleure récupération.","#6aa7ff");
+    }else{
+      P(at(d,bedDefault()-30),"🛏️","Coucher plus tôt","Récupère la dette de la série de nuits.","#6aa7ff");
+    }
+  }
+  return ev;
+}
+function upcoming(now){
+  const all=[];[-1,0,1].forEach(i=>all.push(...planFor(addD(now,i))));
+  all.sort((a,b)=>a.t-b.t);
+  const out=[],seen=new Set();
+  for(const e of all){const k=e.ti+e.t.getTime();if(seen.has(k))continue;seen.add(k);
+    if(e.t>=now-3*36e5&&e.t<=now.getTime()+24*36e5)out.push(e)}
+  return out;
+}
+/* Vigilance */
+function sleepDebt(days){
+  const now=new Date();let need=0,got=0;
+  for(let i=1;i<=days;i++){const k=key(addD(now,-i));need+=S.profile.sleep;
+    got+=S.sleepLog.filter(l=>l.date===k).reduce((a,l)=>a+l.h,0)}
+  const logged=S.sleepLog.some(l=>fromKey(l.date)>=addD(day0(now),-days));
+  return logged?Math.max(0,need-got):null;
+}
+function vigilance(){
+  const now=new Date();let nights=0;
+  for(let i=0;i<7;i++){if(isNight(shiftOn(addD(now,-i))))nights++;else if(i>0)break}
+  const debt=sleepDebt(3);
+  let sc=100-nights*9-(debt||0)*7-(CM()>45?6:0);
+  const h=now.getHours();if(h>=3&&h<6)sc-=12;
+  sc=Math.max(5,Math.min(100,Math.round(sc)));
+  return {sc,nights,debt};
+}
+
+/* ================= Rendu ================= */
+const app=$("#app");
+function go(t){S.tab=t;save();render();window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+function render(){
+  if(!S.setup){$("#nav").classList.add("hide");return onboarding()}
+  $("#nav").classList.remove("hide");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab));
+  ({today:vToday,plan:vPlan,sleep:vSleep,pay:vPay,set:vSet}[S.tab]||vToday)();
+}
+const header=(t,sub)=>`<div class="top"><div><div class="logo"><i></i>Décalé</div></div>${S.premium?'<span class="pill" style="color:var(--acc)">★ Premium</span>':'<button class="lock" onclick="paywall()">★ Premium</button>'}</div><h1>${t}</h1>${sub?`<p class="muted" style="margin-top:2px">${sub}</p>`:""}`;
+function chipFor(c){const col=COLORS[c]||"#888";return `<span class="chip" style="background:${col}22;color:${col}">${esc(T(c).label)}</span>`}
+
+/* ---------- Aujourd'hui ---------- */
+function vToday(){
+  const now=new Date(),c=shiftOn(now),sp=span(now,c),v=vigilance();
+  // prochain poste
+  let next=null;for(let i=0;i<30&&!next;i++){const d=addD(now,i),cc=shiftOn(d),p=span(d,cc);if(p&&p.e>now)next={d,c:cc,p}}
+  const pc=shiftOn(addD(now,-1)),ps=span(addD(now,-1),pc);
+  const inShift=(sp&&now>=sp.s&&now<sp.e)?{c,p:sp}:(ps&&now>=ps.s&&now<ps.e)?{c:pc,p:ps}:null;
+  let heroTxt;
+  if(inShift){const left=H(inShift.p.e-now);heroTxt=`<div class="small muted">En poste · ${esc(T(inShift.c).label)}</div><div class="big">${fmtH(left)} restantes</div><div class="gauge" style="margin-top:10px"><span style="width:${100-left/H(inShift.p.e-inShift.p.s)*100}%;background:${COLORS[inShift.c]}"></span></div>`}
+  else if(next){const dt=H(next.p.s-now);heroTxt=`<div class="small muted">Prochain poste · ${JL[next.d.getDay()]} ${next.d.getDate()}</div><div class="big">${esc(T(next.c).label)} ${T(next.c).start}</div><div class="small" style="color:var(--acc2)">dans ${dt<48?fmtH(dt):Math.round(dt/24)+" jours"}</div>`}
+  else heroTxt=`<div class="big">Aucun poste prévu</div>`;
+  const vcol=v.sc>=70?"var(--grn)":v.sc>=45?"var(--acc)":"var(--red)";
+  const vlab=v.sc>=70?"Bonne":v.sc>=45?"Moyenne":"Basse";
+  const evs=upcoming(now);let nowIdx=evs.findIndex(e=>e.t>now);
+  const week=[...Array(7)].map((_,i)=>{const d=addD(now,i),cc=shiftOn(d);return `<div style="text-align:center;flex:1"><div class="tiny">${JOURS[d.getDay()]}</div><div style="font-weight:700;margin:2px 0">${d.getDate()}</div><span class="s" style="font-size:10px;font-weight:800;padding:2px 5px;border-radius:6px;background:${COLORS[cc]}33;color:${COLORS[cc]}">${cc}</span></div>`}).join("");
+  app.innerHTML=`<div class="wrap">${header((S.profile.name?"Salut "+esc(S.profile.name):"Bonjour"),JL[now.getDay()]+" "+now.getDate()+" "+MOIS[now.getMonth()]+" · "+chipFor(c))}
+  <div class="hero" style="margin-top:14px">${heroTxt}</div>
+  <div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between">${week}</div></div>
+  <div class="card" style="margin-top:10px">
+    <div class="row between"><b>Vigilance estimée</b><span class="chip" style="background:${vcol}22;color:${vcol}">${vlab} · ${v.sc}</span></div>
+    <div class="gauge" style="margin:10px 0 8px"><span style="width:${v.sc}%;background:${vcol}"></span></div>
+    <div class="small muted">${v.nights?v.nights+" nuit"+(v.nights>1?"s":"")+" d'affilée · ":""}${v.debt===null?'<a href="#" onclick="go(\'sleep\');return false" style="color:var(--blue)">Note ton sommeil</a> pour affiner':"Dette de sommeil (3 j) : "+fmtH(v.debt)}</div>
+    ${v.sc<45?'<div class="tip" style="margin:10px 0 0"><i>⚠️</i><div class="small">Vigilance basse : évite de conduire fatigué. Une sieste de 20 min avant de prendre la route aide.</div></div>':""}
+  </div>
+  <h2>Ton plan des prochaines 24 h</h2>
+  <div class="card"><div class="tl">${evs.map((e,i)=>`<div class="ev ${e.t<now?"past":""} ${i===nowIdx?"now":""}" style="color:${e.col}"><span class="dot"></span><span class="t">${i===nowIdx?"PROCHAIN · ":""}${hm(e.t)}${e.t.getDate()!==now.getDate()?" ("+JOURS[e.t.getDay()]+")":""}</span><b style="color:var(--tx)">${e.ic} ${esc(e.ti)}</b><div class="small muted">${e.tx}</div></div>`).join("")||'<p class="muted">Rien de prévu.</p>'}</div></div>
+  <p class="tiny" style="margin-top:12px">Conseils généraux basés sur la recherche sur le travail posté. Ne remplace pas un avis médical.</p></div>`;
+}
+
+/* ---------- Planning ---------- */
+let calM=null;
+function vPlan(){
+  const now=new Date();if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);
+  const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),off=(first.getDay()+6)%7;
+  let cells="";const cnt={};let hours=0,nightH=0;
+  for(let i=0;i<42;i++){const d=addD(first,i-off),c=shiftOn(d),inM=d.getMonth()===m;
+    if(inM){cnt[c]=(cnt[c]||0)+1;const sp=span(d,c);if(sp){hours+=H(sp.e-sp.s);nightH+=nightHours(sp)}}
+    cells+=`<button class="day ${inM?"":"out"} ${key(d)===key(now)?"today":""} ${S.overrides[key(d)]?"ov":""}" onclick="editDay('${key(d)}')"><span>${d.getDate()}</span><span class="s" style="background:${COLORS[c]}33;color:${COLORS[c]}">${c==="R"?"·":c}</span></button>`;
+    if(i>=34&&addD(first,i-off+1).getMonth()!==m&&(i+1)%7===0)break}
+  const leg=Object.keys(S.types).filter(c=>cnt[c]).map(c=>`<span class="pill"><b style="color:${COLORS[c]}">●</b> ${esc(T(c).label)} · ${cnt[c]}</span>`).join(" ");
+  app.innerHTML=`<div class="wrap">${header("Planning")}
+  <div class="row between" style="margin:14px 0 10px"><button class="btn sec" style="width:auto;padding:9px 14px" onclick="mv(-1)">‹</button><b style="font-size:17px;text-transform:capitalize">${MOIS[m]} ${y}</b><button class="btn sec" style="width:auto;padding:9px 14px" onclick="mv(1)">›</button></div>
+  <div class="cal">${["L","M","M","J","V","S","D"].map(x=>`<div class="h">${x}</div>`).join("")}${cells}</div>
+  <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">${leg}</div>
+  <div class="grid2" style="margin-top:12px"><div class="stat"><span class="small muted">Heures travaillées</span><b>${fmtH(hours)}</b></div><div class="stat"><span class="small muted">Dont heures de nuit</span><b style="color:var(--vio)">${fmtH(nightH)}</b></div></div>
+  <div class="grid2" style="margin-top:10px"><button class="btn sec" onclick="cycleSheet()">Modifier mon cycle</button><button class="btn sec" onclick="exportICS()">Exporter ${S.premium?"":"🔒"}</button></div>
+  <p class="tiny" style="margin-top:10px">Touche un jour pour le modifier (échange, congé, heures sup). Trait violet = jour modifié.</p></div>`;
+}
+function mv(n){calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);vPlan()}
+function editDay(k){
+  const d=fromKey(k),cur=shiftOn(d);
+  sheet(`<div class="grab"></div><h2 style="margin-top:0">${JL[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}</h2>
+  ${Object.keys(S.types).map(c=>`<button class="opt ${c===cur?"on":""}" onclick="setDay('${k}','${c}')"><div class="row between"><span class="row"><b style="color:${COLORS[c]}">●</b> <b>${esc(T(c).label)}</b></span><span class="muted small">${T(c).work?T(c).start+" – "+T(c).end:""}</span></div></button>`).join("")}
+  ${S.overrides[k]?`<button class="btn ghost" onclick="setDay('${k}',null)">Revenir au cycle</button>`:""}`);
+}
+function setDay(k,c){if(c)S.overrides[k]=c;else delete S.overrides[k];save();closeSheet();render();toast("Planning mis à jour")}
+
+/* ---------- Sommeil ---------- */
+function vSleep(){
+  const now=new Date(),lim=S.premium?30:7;
+  const days=[...Array(7)].map((_,i)=>{const d=addD(now,i-6),k=key(d);return{d,h:S.sleepLog.filter(l=>l.date===k).reduce((a,l)=>a+l.h,0)}});
+  const mx=Math.max(10,...days.map(x=>x.h));
+  const avg=days.filter(x=>x.h).reduce((a,x)=>a+x.h,0)/(days.filter(x=>x.h).length||1);
+  const debt=sleepDebt(7);
+  const hist=S.sleepLog.slice().sort((a,b)=>b.ts-a.ts);
+  const vis=hist.filter(l=>fromKey(l.date)>=addD(day0(now),-lim));
+  const qAvg=vis.length?vis.reduce((a,l)=>a+l.q,0)/vis.length:0;
+  app.innerHTML=`<div class="wrap">${header("Sommeil","Objectif : "+fmtH(S.profile.sleep)+" / 24 h")}
+  <button class="btn" style="margin-top:14px" onclick="logSheet()">+ Noter un sommeil ou une sieste</button>
+  <div class="card" style="margin-top:12px"><b>7 derniers jours</b>
+   <div class="bars">${days.map(x=>`<div><small>${x.h?fmtH(x.h):""}</small><i class="${x.h&&x.h<S.profile.sleep-1?"lo":""}" style="height:${x.h/mx*100}%"></i><small>${JOURS[x.d.getDay()]}</small></div>`).join("")}</div></div>
+  <div class="grid2" style="margin-top:10px"><div class="stat"><span class="small muted">Moyenne</span><b>${avg?fmtH(avg):"–"}</b></div><div class="stat"><span class="small muted">Dette (7 j)</span><b style="color:${debt>5?"var(--red)":"var(--grn)"}">${debt===null?"–":fmtH(debt)}</b></div></div>
+  <h2>Analyse ${S.premium?"":'<span class="lock">★ Premium</span>'}</h2>
+  ${S.premium?analysis(vis,qAvg):`<div class="card"><p class="small muted">Découvre l'impact de chaque type de poste sur ton sommeil, ta qualité moyenne et l'historique 30 jours.</p><button class="btn" style="margin-top:12px" onclick="paywall()">Débloquer</button></div>`}
+  <h2>Historique</h2>
+  <div class="card list">${vis.slice(0,20).map(l=>`<div><div><b>${JOURS[fromKey(l.date).getDay()]} ${fromKey(l.date).getDate()}</b> <span class="muted small">${l.s} → ${l.e}</span><div class="small" style="color:var(--acc)">${"★".repeat(l.q)}<span style="color:var(--line)">${"★".repeat(5-l.q)}</span></div></div><div class="row"><b>${fmtH(l.h)}</b><button class="muted" onclick="delLog(${l.ts})" aria-label="Supprimer">✕</button></div></div>`).join("")||'<p class="muted small">Aucune entrée. Note ton premier sommeil.</p>'}</div>
+  <h2>Les 5 règles du sommeil décalé</h2>
+  ${[["🌑","Noir total","Rideaux occultants ou masque : la lumière bloque la mélatonine."],["❄️","Chambre fraîche","18 °C environ, bouchons d'oreilles."],["📵","Bulle protégée","Téléphone en silencieux, préviens ton entourage de tes horaires."],["🕶️","Trajet retour à l'ombre","Lunettes de soleil après une nuit."],["⏱️","Ancre fixe","Garde au moins 4 h de sommeil à la même heure chaque jour."]].map(t=>`<div class="tip"><i>${t[0]}</i><div><b>${t[1]}</b><div class="small muted">${t[2]}</div></div></div>`).join("")}
+  </div>`;
+}
+function analysis(vis,qAvg){
+  const by={};vis.forEach(l=>{const c=shiftOn(addD(fromKey(l.date),-1));const g=isNight(c)?"Après une nuit":isWork(c)?"Après un poste de jour":"Après un repos";(by[g]=by[g]||[]).push(l.h)});
+  return `<div class="card"><div class="row between"><span class="muted small">Qualité moyenne</span><b style="color:var(--acc)">${qAvg?qAvg.toFixed(1)+" / 5":"–"}</b></div>
+  ${Object.entries(by).map(([g,a])=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return `<div style="margin-top:12px"><div class="row between small"><span>${g}</span><b>${fmtH(m)}</b></div><div class="gauge" style="margin-top:5px"><span style="width:${Math.min(100,m/S.profile.sleep*100)}%;background:${m<S.profile.sleep-1?"var(--red)":"var(--vio)"}"></span></div></div>`}).join("")||'<p class="small muted" style="margin-top:8px">Note quelques sommeils pour voir l\'analyse.</p>'}</div>`;
+}
+function logSheet(){
+  const n=new Date(),def=isNight(shiftOn(addD(n,-1)))?["08:00","15:00"]:["23:00","07:00"];
+  sheet(`<div class="grab"></div><h2 style="margin-top:0">Noter un sommeil</h2>
+  <label class="f"><span>Date du réveil</span><input type="date" id="lD" value="${key(n)}"></label>
+  <div class="grid2"><label class="f"><span>Coucher</span><input type="time" id="lS" value="${def[0]}"></label><label class="f"><span>Réveil</span><input type="time" id="lE" value="${def[1]}"></label></div>
+  <span class="small muted">Qualité ressentie</span><div class="stars row" id="lQ" style="margin:4px 0 16px">${[1,2,3,4,5].map(i=>`<button data-q="${i}" class="${i<=3?"on":""}">★</button>`).join("")}</div>
+  <button class="btn" onclick="addLog()">Enregistrer</button>`);
+  let q=3;document.querySelectorAll("#lQ button").forEach(b=>b.onclick=()=>{q=+b.dataset.q;document.querySelectorAll("#lQ button").forEach(x=>x.classList.toggle("on",+x.dataset.q<=q));$("#lQ").dataset.v=q});$("#lQ").dataset.v=3;
+}
+function addLog(){
+  const D=$("#lD").value,s=$("#lS").value,e=$("#lE").value,q=+$("#lQ").dataset.v||3;if(!D||!s||!e)return;
+  let h=(mins(e)-mins(s))/60;if(h<=0)h+=24;if(h>16)return toast("Durée invalide");
+  S.sleepLog.push({date:D,s,e,h:Math.round(h*100)/100,q,ts:Date.now()});save();closeSheet();render();toast("Sommeil enregistré · "+fmtH(h))
+}
+function delLog(ts){S.sleepLog=S.sleepLog.filter(l=>l.ts!==ts);save();render()}
+
+/* ---------- Paie ---------- */
+function nightHours(sp){
+  const a=mins(S.pay.nightStart),b=mins(S.pay.nightEnd);let tot=0;
+  for(let i=-1;i<=1;i++){const d=addD(sp.s,i);const ws=at(d,a),we=at(d,b<=a?b+1440:b);
+    tot+=Math.max(0,Math.min(sp.e,we)-Math.max(sp.s,ws))}
+  return H(tot);
+}
+function sundayHours(sp){let t=0;for(let i=0;i<=1;i++){const d=addD(sp.s,i);if(d.getDay()!==0)continue;const a=day0(d),b=addD(a,1);t+=Math.max(0,Math.min(sp.e,b)-Math.max(sp.s,a))}return H(t)}
+let payM=null;
+function vPay(){
+  const now=new Date();if(!payM)payM=new Date(now.getFullYear(),now.getMonth(),1);
+  const y=payM.getFullYear(),m=payM.getMonth(),P=S.pay;
+  let h=0,nh=0,sh=0,nights=0,posts=0;
+  for(let d=new Date(y,m,1);d.getMonth()===m;d=addD(d,1)){const c=shiftOn(d),sp=span(d,c);if(!sp)continue;posts++;h+=H(sp.e-sp.s);const n=nightHours(sp);nh+=n;if(n>=1)nights++;sh+=sundayHours(sp)}
+  const base=h*P.rate,mn=nh*P.rate*P.nightPct/100,ms=sh*P.rate*P.sunPct/100,pf=nights*P.bonusNight,tot=base+mn+ms+pf;
+  const eur=x=>x.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+  const body=`<div class="hero"><div class="small muted">Brut estimé · ${MOIS[m]} ${y}</div><div class="big">${eur(tot)}</div><div class="small" style="color:var(--acc2)">dont ${eur(mn+ms+pf)} de majorations et primes</div></div>
+  <div class="grid2" style="margin-top:10px"><div class="stat"><span class="small muted">Postes</span><b>${posts}</b></div><div class="stat"><span class="small muted">Heures</span><b>${fmtH(h)}</b></div><div class="stat"><span class="small muted">Heures de nuit</span><b style="color:var(--vio)">${fmtH(nh)}</b></div><div class="stat"><span class="small muted">Heures dimanche</span><b>${fmtH(sh)}</b></div></div>
+  <div class="card list" style="margin-top:10px"><div><span>Base (${fmtH(h)} × ${eur(P.rate)})</span><b>${eur(base)}</b></div><div><span>Majoration nuit ${P.nightPct} %</span><b>${eur(mn)}</b></div><div><span>Majoration dimanche ${P.sunPct} %</span><b>${eur(ms)}</b></div><div><span>Prime par nuit (${nights} × ${eur(P.bonusNight)})</span><b>${eur(pf)}</b></div></div>
+  <h2>Mes paramètres</h2><div class="card">
+  <div class="grid2"><label class="f"><span>Taux horaire brut (€)</span><input type="number" step="0.01" value="${P.rate}" onchange="setPay('rate',this.value)"></label><label class="f"><span>Majoration nuit (%)</span><input type="number" value="${P.nightPct}" onchange="setPay('nightPct',this.value)"></label>
+  <label class="f"><span>Nuit : début</span><input type="time" value="${P.nightStart}" onchange="setPay('nightStart',this.value)"></label><label class="f"><span>Nuit : fin</span><input type="time" value="${P.nightEnd}" onchange="setPay('nightEnd',this.value)"></label>
+  <label class="f"><span>Majoration dimanche (%)</span><input type="number" value="${P.sunPct}" onchange="setPay('sunPct',this.value)"></label><label class="f"><span>Prime fixe / nuit (€)</span><input type="number" step="0.01" value="${P.bonusNight}" onchange="setPay('bonusNight',this.value)"></label></div>
+  <p class="tiny">Par défaut, le Code du travail fixe la période de nuit de 21 h à 6 h ; ta convention collective peut prévoir d'autres taux. Estimation indicative, hors cotisations.</p></div>`;
+  app.innerHTML=`<div class="wrap">${header("Paie")}
+  <div class="row between" style="margin:14px 0 10px"><button class="btn sec" style="width:auto;padding:9px 14px" onclick="pm(-1)">‹</button><b style="font-size:17px;text-transform:capitalize">${MOIS[m]} ${y}</b><button class="btn sec" style="width:auto;padding:9px 14px" onclick="pm(1)">›</button></div>
+  ${S.premium?body:`<div style="position:relative"><div style="filter:blur(7px);pointer-events:none;user-select:none">${body}</div><div style="position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:60px"><div class="card" style="text-align:center;max-width:300px;box-shadow:0 20px 60px #000a"><div style="font-size:30px">💶</div><b>Combien te rapportent tes nuits ?</b><p class="small muted" style="margin:6px 0 12px">Heures de nuit, dimanches, primes : calcul automatique depuis ton planning.</p><button class="btn" onclick="paywall()">Débloquer avec Premium</button></div></div></div>`}</div>`;
+}
+function pm(n){payM=new Date(payM.getFullYear(),payM.getMonth()+n,1);vPay()}
+function setPay(k,v){S.pay[k]=(k==="nightStart"||k==="nightEnd")?v:(parseFloat(v)||0);save();vPay()}
+
+/* ---------- Réglages ---------- */
+function vSet(){
+  const p=S.profile;
+  app.innerHTML=`<div class="wrap">${header("Réglages")}
+  <h2>Profil</h2><div class="card">
+   <label class="f"><span>Prénom</span><input value="${esc(p.name)}" onchange="S.profile.name=this.value.trim();save()"></label>
+   <div class="grid2"><label class="f"><span>Sommeil visé (h)</span><input type="number" step="0.5" min="5" max="10" value="${p.sleep}" onchange="S.profile.sleep=Math.min(10,Math.max(5,parseFloat(this.value)||7.5));save()"></label>
+   <label class="f"><span>Trajet (min)</span><input type="number" min="0" max="180" value="${p.commute}" onchange="S.profile.commute=parseInt(this.value)||0;save()"></label></div>
+   <label class="f"><span>Profil naturel</span><select onchange="S.profile.chrono=this.value;save()"><option value="matin" ${p.chrono==="matin"?"selected":""}>Du matin (couché vers 22 h)</option><option value="neutre" ${p.chrono==="neutre"?"selected":""}>Intermédiaire (vers 23 h)</option><option value="soir" ${p.chrono==="soir"?"selected":""}>Du soir (vers minuit)</option></select></label></div>
+  <h2>Mes postes</h2><div class="card list">${Object.keys(S.types).filter(c=>S.types[c].work).map(c=>`<div><span class="row"><b style="color:${COLORS[c]}">●</b>${esc(T(c).label)}</span><span class="row"><input type="time" style="width:108px;padding:7px" value="${T(c).start}" onchange="setT('${c}','start',this.value)"><span class="muted">→</span><input type="time" style="width:108px;padding:7px" value="${T(c).end}" onchange="setT('${c}','end',this.value)"></span></div>`).join("")}</div>
+  <button class="btn sec" style="margin-top:10px" onclick="cycleSheet()">Changer de cycle</button>
+  <h2>Premium</h2><div class="card">${S.premium?'<b style="color:var(--acc)">★ Premium actif</b><p class="small muted">Merci pour ton soutien.</p>':'<p class="small muted">Paie, export agenda, analyse du sommeil.</p><button class="btn" style="margin-top:10px" onclick="paywall()">Voir les offres</button>'}<button class="btn ghost small" style="margin-top:6px" onclick="restore()">Restaurer mes achats</button></div>
+  <h2>Rappels</h2><div class="card list"><div><span>Notifications du plan<div class="tiny">Sieste, caféine, repas, coucher, départ</div></span><label class="pill" style="cursor:pointer"><input type="checkbox" ${S.reminders!==false?"checked":""} onchange="toggleRem(this.checked)" style="width:auto;margin-right:4px">${S.reminders!==false?"Activés":"Désactivés"}</label></div></div>
+  <h2>Données</h2><div class="card list">
+   <div><span>Sauvegarder (fichier)</span><button class="pill" onclick="backup()">Exporter</button></div>
+   <div><span>Restaurer une sauvegarde</span><label class="pill" style="cursor:pointer">Importer<input type="file" accept="application/json" class="hide" onchange="restoreFile(this.files[0])"></label></div>
+   <div><span>Tout effacer</span><button class="pill" style="color:var(--red)" onclick="wipe()">Effacer</button></div></div>
+  <p class="tiny" style="margin-top:14px">Décalé v1.0 · Données stockées uniquement sur ton téléphone. Aucun compte, aucun suivi.<br>Les conseils sont généraux et ne remplacent pas un avis médical.</p></div>`;
+}
+function setT(c,f,v){S.types[c][f]=v;save();toast("Horaire mis à jour")}
+function backup(){dl("decale-sauvegarde-"+key(new Date())+".json",JSON.stringify(S),"application/json")}
+function restoreFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.cycle)throw 0;const prem=S.premium;S=Object.assign(JSON.parse(JSON.stringify(DEF)),o);S.premium=prem||o.premium;save();render();toast("Sauvegarde restaurée")}catch(e){toast("Fichier invalide")}};r.readAsText(f)}
+function wipe(){if(!confirmInline("wipe"))return;const prem=S.premium;S=JSON.parse(JSON.stringify(DEF));S.premium=prem;save();render()}
+let _cf={};function confirmInline(k){if(_cf[k]&&Date.now()-_cf[k]<3000){_cf[k]=0;return true}_cf[k]=Date.now();toast("Touche encore pour confirmer");return false}
+function dl(name,data,type){
+  if(window.Android&&Android.saveFile){Android.saveFile(name,data,type);return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- Export agenda ---------- */
+function exportICS(){
+  if(!S.premium)return paywall();
+  const st=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";
+  let o="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Decale//FR\r\nCALSCALE:GREGORIAN\r\n";const now=new Date();
+  for(let i=0;i<120;i++){const d=addD(now,i),c=shiftOn(d),sp=span(d,c);if(!sp)continue;
+    o+=`BEGIN:VEVENT\r\nUID:${key(d)}-${c}@decale\r\nDTSTAMP:${st(now)}\r\nDTSTART:${st(sp.s)}\r\nDTEND:${st(sp.e)}\r\nSUMMARY:${T(c).label} (Décalé)\r\nEND:VEVENT\r\n`}
+  o+="END:VCALENDAR\r\n";dl("planning-decale.ics",o,"text/calendar");toast("120 jours exportés vers ton agenda");
+}
+
+/* ---------- Cycle ---------- */
+function cycleSheet(){
+  sheet(`<div class="grab"></div><h2 style="margin-top:0">Ton rythme de travail</h2>${presetList()}<button class="btn" style="margin-top:6px" onclick="closeSheet();obStep=2;S.setup=false;render()">Continuer</button>`);
+}
+let selP=S.cycle.preset||"2x12";
+function presetList(){
+  return PRESETS.map(p=>`<button class="opt ${selP===p.id?"on":""}" onclick="selP='${p.id}';this.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));this.classList.add('on')"><b>${p.name}</b><div class="small muted">${p.desc}</div><div class="pat">${p.pattern.split("").map(c=>`<span style="background:${COLORS[c]}33;color:${COLORS[c]}">${c}</span>`).join("")}</div></button>`).join("");
+}
+function applyPreset(id){
+  const p=PRESETS.find(x=>x.id===id);S.cycle.preset=id;S.cycle.pattern=p.pattern.split("");
+  Object.entries(p.types).forEach(([c,[a,b]])=>{S.types[c].start=a;S.types[c].end=b});
+}
+
+/* ================= Onboarding ================= */
+let obStep=0,obIdx=0;
+function onboarding(){
+  if(obStep===0){app.innerHTML=`<div class="wrap ob"><div class="logo" style="font-size:22px;margin-bottom:26px"><i></i>Décalé</div>
+   <h1 style="font-size:34px;line-height:1.1">Tes horaires sont décalés.<br><span style="color:var(--acc)">Ta vie n'a pas à l'être.</span></h1>
+   <p class="muted" style="margin:14px 0 26px">L'appli des travailleurs de nuit et en horaires postés.</p>
+   ${[["📅","Ton planning en 30 secondes","Cycles 12 h, 3×8, nuits fixes, 2-2-3…"],["🌙","Un plan sommeil chaque jour","Siestes, caféine, lumière, repas : quoi faire et quand."],["💶","Ta paie de nuit calculée","Heures de nuit, dimanches et primes."]].map(f=>`<div class="feat"><i>${f[0]}</i><div><b>${f[1]}</b><div class="small muted">${f[2]}</div></div></div>`).join("")}
+   <button class="btn" style="margin-top:22px" onclick="obStep=1;render()">Commencer</button></div>`;return}
+  if(obStep===1){app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">ÉTAPE 1 / 3</p><h1>Quel est ton rythme ?</h1><p class="muted" style="margin-bottom:16px">Tu pourras ajuster les horaires ensuite.</p><div>${presetList()}</div><button class="btn" style="margin-top:8px" onclick="applyPreset(selP);obStep=2;obIdx=0;render()">Continuer</button></div>`;return}
+  if(obStep===2){if(S.cycle.preset!==selP)applyPreset(selP);const p=S.cycle.pattern;
+   app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">ÉTAPE 2 / 3</p><h1>Et aujourd'hui ?</h1><p class="muted" style="margin-bottom:16px">Touche la case qui correspond à <b>aujourd'hui</b> dans ton cycle.</p>
+   <div class="pat" id="pp" style="gap:8px">${p.map((c,i)=>`<button data-i="${i}" style="padding:12px 0;width:46px;border-radius:10px;font-weight:800;background:${COLORS[c]}${i===obIdx?"":"33"};color:${i===obIdx?"#111":COLORS[c]};border:2px solid ${i===obIdx?"#fff":"transparent"}">${c}<div style="font-size:9px;opacity:.8">J${i+1}</div></button>`).join("")}</div>
+   <div class="card" style="margin-top:16px">${Object.keys(S.types).filter(c=>p.includes(c)&&S.types[c].work).map(c=>`<div class="row between" style="margin-bottom:8px"><span class="row"><b style="color:${COLORS[c]}">●</b>${esc(T(c).label)}</span><span class="row"><input type="time" style="width:104px;padding:7px" value="${T(c).start}" onchange="S.types['${c}'].start=this.value"><span class="muted">→</span><input type="time" style="width:104px;padding:7px" value="${T(c).end}" onchange="S.types['${c}'].end=this.value"></span></div>`).join("")}</div>
+   <button class="btn" style="margin-top:16px" onclick="S.cycle.start=key(addD(new Date(),-obIdx));obStep=3;render()">Continuer</button></div>`;
+   document.querySelectorAll("#pp button").forEach(b=>b.onclick=()=>{obIdx=+b.dataset.i;render()});return}
+  if(obStep===3){const p=S.profile;app.innerHTML=`<div class="wrap" style="padding-top:28px"><p class="tiny">ÉTAPE 3 / 3</p><h1>Ton profil</h1><p class="muted" style="margin-bottom:16px">Pour personnaliser ton plan sommeil.</p>
+   <label class="f"><span>Prénom (facultatif)</span><input id="oN" value="${esc(p.name)}" placeholder="Ton prénom"></label>
+   <div class="grid2"><label class="f"><span>Sommeil visé (h)</span><input id="oS" type="number" step="0.5" value="${p.sleep}"></label><label class="f"><span>Trajet travail (min)</span><input id="oC" type="number" value="${p.commute}"></label></div>
+   <label class="f"><span>Naturellement, tu es plutôt…</span><select id="oK"><option value="matin">Du matin</option><option value="neutre" selected>Entre les deux</option><option value="soir">Du soir</option></select></label>
+   <button class="btn" style="margin-top:10px" onclick="finishOb()">Voir mon plan</button></div>`;return}
+}
+function finishOb(){S.profile.name=$("#oN").value.trim();S.profile.sleep=Math.min(10,Math.max(5,parseFloat($("#oS").value)||7.5));S.profile.commute=parseInt($("#oC").value)||0;S.profile.chrono=$("#oK").value;S.setup=true;S.tab="today";obStep=0;save();render();toast("Ton plan est prêt ✨");if(window.Android&&Android.askNotif)Android.askNotif()}
+
+/* ================= Premium ================= */
+const OFFERS=[{id:"decale_annual",t:"Annuel",p:"19,99 €",s:"soit 1,67 €/mois",best:"-44 %"},{id:"decale_monthly",t:"Mensuel",p:"2,99 €",s:"par mois, sans engagement"},{id:"decale_lifetime",t:"À vie",p:"39,99 €",s:"paiement unique"}];
+let selO="decale_annual";
+function paywall(){
+  sheet(`<div class="grab"></div><div style="text-align:center"><div style="font-size:38px">★</div><h2 style="margin:4px 0 4px">Décalé Premium</h2><p class="small muted" style="margin-bottom:16px">Prends le contrôle de tes horaires.</p></div>
+  ${[["💶","Calcul de paie","Heures de nuit, dimanches, primes, mois par mois."],["📲","Export vers ton agenda","Google Agenda, Samsung, Outlook : 120 jours en un clic."],["📊","Analyse du sommeil","Impact de chaque type de poste, historique 30 jours."],["❤️","Soutiens un dev indépendant","Sans pub, sans revente de données."]].map(f=>`<div class="feat"><i>${f[0]}</i><div><b>${f[1]}</b><div class="small muted">${f[2]}</div></div></div>`).join("")}
+  <div style="margin-top:14px" id="offs">${OFFERS.map(o=>`<button class="price ${o.id===selO?"on":""}" data-o="${o.id}">${o.best?`<em>${o.best}</em>`:""}<div class="row between"><b>${o.t}</b><b>${o.p}</b></div><div class="small muted">${o.s}</div></button>`).join("")}</div>
+  <button class="btn" onclick="buy()">Continuer</button>
+  <p class="tiny" style="text-align:center;margin-top:10px">Annulable à tout moment depuis Google Play.</p>`);
+  document.querySelectorAll("#offs .price").forEach(b=>b.onclick=()=>{selO=b.dataset.o;document.querySelectorAll("#offs .price").forEach(x=>x.classList.toggle("on",x===b))});
+}
+function buy(){
+  if(window.Android&&Android.purchase){Android.purchase(selO);return}
+  closeSheet();toast("Achat disponible dans l'appli Android");
+}
+function restore(){if(window.Android&&Android.restore){Android.restore();return}toast("Aucun achat trouvé")}
+/* appelé par la couche Android (Billing) */
+window.onPremium=function(ok){S.premium=!!ok;save();closeSheet();render();if(ok)toast("Premium activé ★")};
+/* état Premium lu côté Android au démarrage */
+try{if(window.Android&&Android.isPremium)S.premium=!!Android.isPremium()||S.premium}catch(e){}
+/* ================= Rappels (notifications Android) ================= */
+const REM_ICONS={"😴":1,"⚡":1,"🍽️":1,"☕":1,"🛏️":1,"☀️":1,"⏰":0};
+function syncReminders(){
+  if(!(window.Android&&Android.scheduleReminders))return;
+  if(S.reminders===false){Android.scheduleReminders("[]");return}
+  const now=new Date(),out=[],seen=new Set();
+  for(let i=0;i<3;i++)for(const e of planFor(addD(now,i))){
+    if(!REM_ICONS[e.ic]||e.t<=now)continue;const k=e.ti+e.t.getTime();if(seen.has(k))continue;seen.add(k);
+    out.push({at:e.t.getTime(),title:e.ic+" "+e.ti,text:e.tx.replace(/<[^>]+>/g,"")})}
+  const sp=[];for(let i=0;i<3;i++){const d=addD(now,i),c=shiftOn(d),p=span(d,c);if(p){const t=p.s.getTime()-(CM()+30)*60000;if(t>now)sp.push({at:t,title:"🚗 Départ dans 30 min",text:T(c).label+" à "+hm(p.s)})}}
+  out.push(...sp);out.sort((a,b)=>a.at-b.at);
+  try{Android.scheduleReminders(JSON.stringify(out.slice(0,20)))}catch(e){}
+}
+function toggleRem(on){S.reminders=on;save();syncReminders();toast(on?"Rappels activés":"Rappels désactivés");if(on&&window.Android&&Android.askNotif)Android.askNotif()}
+const _render=render;render=function(){_render();if(S.setup)syncReminders()};
+/* mode démo : ?premium=1 */
+if(/[?&]premium=1/.test(location.search)){S.premium=true;save()}
+
+/* ================= Feuille ================= */
+function sheet(h){$("#sheet").innerHTML=h;$("#ov").classList.add("on")}
+function closeSheet(){$("#ov").classList.remove("on")}
+$("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
+window.addEventListener("popstate",closeSheet);
+setInterval(()=>{if(S.setup&&S.tab==="today"&&!$("#ov").classList.contains("on"))vToday()},60000);
+render();
+</script>
+</body>
+</html>

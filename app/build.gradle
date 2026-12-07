@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def ks = System.getenv("KEYSTORE_PATH")
+
+android {
+    namespace 'com.aslambek.decale'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.aslambek.decale'
+        minSdk 24
+        targetSdk 36
+        versionCode Integer.parseInt(project.property('VERSION_CODE'))
+        versionName project.property('VERSION_NAME')
+        buildConfigField 'String', 'SKU_MONTHLY', "\"${project.property('SKU_MONTHLY')}\""
+        buildConfigField 'String', 'SKU_ANNUAL', "\"${project.property('SKU_ANNUAL')}\""
+        buildConfigField 'String', 'SKU_LIFETIME', "\"${project.property('SKU_LIFETIME')}\""
+    }
+
+    signingConfigs {
+        upload {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ks) signingConfig signingConfigs.upload
+        }
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-test'
+        }
+    }
+
+    sourceSets {
+        main { assets.srcDirs += ['../web'] }
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.16.0'
+    implementation 'androidx.activity:activity-ktx:1.10.1'
+    implementation 'com.android.billingclient:billing:8.0.0'
+}

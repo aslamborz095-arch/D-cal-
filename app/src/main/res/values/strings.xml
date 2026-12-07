@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Décalé</string>
+    <string name="billing_unavailable">Achat indisponible pour le moment. Réessaie dans quelques instants.</string>
+    <string name="premium_ok">Premium activé. Merci !</string>
+    <string name="channel_name">Plan du jour</string>
+    <string name="channel_desc">Rappels de sieste, caféine, repas, coucher et départ.</string>
+</resources>
