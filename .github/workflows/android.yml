@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -71,3 +74,12 @@ jobs:
         with:
           name: decale-bundle-google-play
           path: app/build/outputs/bundle/release/*.aab
+
+      - name: Publier l'APK de test (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+          cp app/build/outputs/apk/debug/*.apk "Decale-test-$VER.apk"
+          gh release delete test --yes --cleanup-tag || true
+          gh release create test "Decale-test-$VER.apk" --prerelease --title "Décalé $VER (test)" --notes "APK de test. Sur Android : télécharger, ouvrir, autoriser l'installation depuis cette source."
