@@ -13,6 +13,9 @@ Tu travailles de nuit, en 12 h, en 3×8 ou en horaires décalés ? Décalé est 
 
 📅 TON PLANNING EN 30 SECONDES
 • Cycles prêts à l'emploi : 12 h (2 jours, 2 nuits, 4 repos), 3×8, nuits fixes, 2-2-3, jour/nuit alternés
+• Cycle personnalisé, gardes de 24 h, et saisie rapide pour les plannings qui changent chaque mois
+• Horaires modifiables jour par jour (heures sup, remplacement)
+• Partage ton planning en image à ta famille
 • Calendrier du mois en un coup d'œil
 • Échange, congé, heures sup : touche un jour pour le modifier
 • Heures travaillées et heures de nuit calculées automatiquement
@@ -54,7 +57,7 @@ Décalé donne des conseils généraux issus de la recherche sur le travail post
 | ID produit | Type | Prix |
 |---|---|---|
 | decale_monthly | Abonnement (base mensuelle, renouvellement auto) | 2,99 € |
-| decale_annual | Abonnement (base annuelle) — option : essai gratuit 7 jours | 19,99 € |
+| decale_annual | Abonnement (base annuelle) + offre « essai gratuit 7 jours » (OBLIGATOIRE : l'appli l'annonce) | 19,99 € |
 | decale_lifetime | Produit unique (non consommable) | 39,99 € |
 
 ## Visuels
