@@ -83,3 +83,13 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk "Decale-test-$VER.apk"
           gh release delete test --yes --cleanup-tag || true
           gh release create test "Decale-test-$VER.apk" --prerelease --title "Décalé $VER (test)" --notes "APK de test. Sur Android : télécharger, ouvrir, autoriser l'installation depuis cette source."
+
+      - name: Bundle Play Store (brouillon privé)
+        if: env.HAS_KEY == 'true' || hashFiles('app/build/outputs/bundle/release/*.aab') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+          cp app/build/outputs/bundle/release/*.aab "Decale-$VER.aab"
+          gh release delete playstore --yes --cleanup-tag || true
+          gh release create playstore "Decale-$VER.aab" --draft --title "Décalé $VER (Play Store)" --notes "Bundle signé pour la Play Console."
