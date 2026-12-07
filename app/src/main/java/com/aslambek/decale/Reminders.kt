@@ -79,6 +79,7 @@ object Reminders {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Reminders.show(c, i.getIntExtra("id", 0), i.getStringExtra("title") ?: "Décalé", i.getStringExtra("text") ?: "")
+        PlanWidget.refresh(c)
     }
 }
 
@@ -86,5 +87,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Reminders.createChannel(c)
         Reminders.apply(c, Prefs.reminders(c))
+        PlanWidget.refresh(c)
     }
 }

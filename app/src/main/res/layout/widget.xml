@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="14dp">
+    <TextView android:id="@+id/w_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Prochain poste" android:textColor="#FFA3ACC6" android:textSize="12sp"/>
+    <TextView android:id="@+id/w_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Ouvre Décalé" android:textColor="#FFFFD68A" android:textSize="22sp" android:textStyle="bold" android:maxLines="1"/>
+    <TextView android:id="@+id/w_when" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFEEF1FA" android:textSize="13sp" android:maxLines="1"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FF26304F" android:layout_marginTop="8dp" android:layout_marginBottom="8dp"/>
+    <TextView android:id="@+id/w_next" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFEEF1FA" android:textSize="13sp" android:maxLines="2" android:ellipsize="end"/>
+</LinearLayout>

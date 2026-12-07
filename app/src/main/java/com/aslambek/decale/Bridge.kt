@@ -26,6 +26,9 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface
     fun scheduleReminders(json: String) = Reminders.schedule(a, json)
 
+    @JavascriptInterface
+    fun updateWidget(json: String) = PlanWidget.save(a, json)
+
     /** Demande d'avis Google Play (le système décide s'il l'affiche). */
     @JavascriptInterface
     fun askReview() = a.runOnUiThread {
@@ -72,4 +75,6 @@ object Prefs {
     fun setPremium(c: Context, v: Boolean) = p(c).edit().putBoolean("premium", v).apply()
     fun reminders(c: Context) = p(c).getString("reminders", "[]") ?: "[]"
     fun setReminders(c: Context, v: String) = p(c).edit().putString("reminders", v).apply()
+    fun widget(c: Context) = p(c).getString("widget", "{}") ?: "{}"
+    fun setWidget(c: Context, v: String) = p(c).edit().putString("widget", v).apply()
 }

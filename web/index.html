@@ -530,7 +530,15 @@ function syncReminders(){
   try{Android.scheduleReminders(JSON.stringify(out.slice(0,20)))}catch(e){}
 }
 function toggleRem(on){S.reminders=on;save();syncReminders();toast(on?"Rappels activés":"Rappels désactivés");if(on&&window.Android&&Android.askNotif)Android.askNotif()}
-const _render=render;render=function(){_render();if(S.setup){syncReminders();askReview()}};
+function syncWidget(){
+  if(!(window.Android&&Android.updateWidget))return;
+  const now=new Date(),shifts=[],events=[];
+  for(let i=-1;i<14;i++){const d=addD(now,i),c=shiftOn(d),p=span(d,c);if(p&&p.e>now)shifts.push({s:p.s.getTime(),e:p.e.getTime(),label:T(c).label+" "+hm(p.s)})}
+  const seen=new Set();for(let i=0;i<3;i++)for(const e of planFor(addD(now,i))){const k=e.ti+e.t.getTime();if(e.t>now&&!seen.has(k)){seen.add(k);events.push({at:e.t.getTime(),title:e.ic+" "+e.ti})}}
+  events.sort((a,b)=>a.at-b.at);
+  try{Android.updateWidget(JSON.stringify({lang:typeof LANG==="string"?LANG:"fr",shifts:shifts.slice(0,8),events:events.slice(0,12)}))}catch(e){}
+}
+const _render=render;render=function(){_render();if(S.setup){syncReminders();syncWidget();askReview()}};
 function askReview(){
   if(S.reviewAsked||!(window.Android&&Android.askReview))return;
   if(Date.now()-S.installed<4*864e5||S.sleepLog.length<2)return;
