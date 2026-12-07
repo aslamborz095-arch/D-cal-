@@ -4,19 +4,21 @@ Dernière mise à jour : 7 décembre 2026
 
 Décalé est éditée par Aslambek Khankarov, développeur indépendant.
 
-## Données collectées
-Aucune. Décalé ne demande pas de compte et n'envoie aucune donnée à un serveur.
+## Tes données personnelles
+Décalé ne demande pas de compte. Ton planning, tes horaires, ton journal de sommeil et tes paramètres de paie sont enregistrés **uniquement sur ton téléphone** et ne sont jamais envoyés à nos serveurs. Ils sont supprimés si tu désinstalles l'application ou si tu touches « Tout effacer ».
 
-Ton planning, tes horaires, ton journal de sommeil et tes paramètres de paie sont enregistrés **uniquement sur ton téléphone**. Ils sont supprimés si tu désinstalles l'application ou si tu touches « Tout effacer » dans les réglages.
+## Publicité (version gratuite)
+La version gratuite affiche une bannière publicitaire fournie par **Google AdMob**. Pour cela, Google peut collecter des identifiants de l'appareil (identifiant publicitaire), l'adresse IP, des informations techniques et des données d'interaction avec les annonces, afin d'afficher, mesurer et, si tu l'acceptes, personnaliser les annonces.
+- Dans l'Espace économique européen et au Royaume-Uni, ton consentement est demandé au premier lancement (outil de Google). Tu peux le modifier à tout moment : Réglages > Choix de confidentialité (pubs).
+- Tu peux réinitialiser ou supprimer ton identifiant publicitaire dans les réglages Android.
+- Décalé Premium supprime la publicité.
+- Politique de Google : https://policies.google.com/technologies/ads
 
 ## Achats
-Les abonnements et l'achat à vie sont gérés par Google Play. Décalé ne voit ni ton moyen de paiement ni tes coordonnées. Seule l'information « Premium actif » est lue depuis Google Play.
+Les abonnements et l'achat à vie sont gérés par Google Play. Décalé ne voit ni ton moyen de paiement ni tes coordonnées.
 
 ## Notifications
-Les rappels (sieste, caféine, coucher, départ) sont programmés localement sur ton téléphone. Tu peux les désactiver dans les réglages de l'application ou d'Android.
-
-## Publicité et suivi
-Aucune publicité, aucun outil de mesure d'audience, aucun traceur.
+Les rappels sont programmés localement sur ton téléphone. Tu peux les désactiver dans l'application ou dans Android.
 
 ## Sauvegarde
 La fonction « Exporter » crée un fichier que tu partages toi-même où tu le souhaites.

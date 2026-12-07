@@ -24,6 +24,12 @@ class Bridge(private val a: MainActivity) {
     fun restore() = a.runOnUiThread { a.billing.refresh(showResult = true) }
 
     @JavascriptInterface
+    fun adPrivacyRequired(): Boolean = a.banner.privacyRequired()
+
+    @JavascriptInterface
+    fun adPrivacy() = a.runOnUiThread { a.banner.showPrivacyOptions() }
+
+    @JavascriptInterface
     fun askNotif() = a.runOnUiThread { a.askNotifications() }
 
     @JavascriptInterface

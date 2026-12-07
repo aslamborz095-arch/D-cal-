@@ -15,6 +15,8 @@ android {
         targetSdk 36
         versionCode Integer.parseInt(project.property('VERSION_CODE'))
         versionName project.property('VERSION_NAME')
+        manifestPlaceholders = [admobAppId: project.property('ADMOB_APP_ID')]
+        buildConfigField 'String', 'BANNER_ID', "\"${project.property('ADMOB_BANNER_ID')}\""
         buildConfigField 'String', 'SKU_MONTHLY', "\"${project.property('SKU_MONTHLY')}\""
         buildConfigField 'String', 'SKU_ANNUAL', "\"${project.property('SKU_ANNUAL')}\""
         buildConfigField 'String', 'SKU_LIFETIME', "\"${project.property('SKU_LIFETIME')}\""
@@ -41,6 +43,8 @@ android {
         debug {
             applicationIdSuffix '.debug'
             versionNameSuffix '-test'
+            // Jamais de vraies pubs en test (évite un blocage du compte AdMob)
+            buildConfigField 'String', 'BANNER_ID', "\"${project.property('ADMOB_TEST_BANNER_ID')}\""
         }
     }
 
@@ -65,4 +69,6 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.10.1'
     implementation 'com.android.billingclient:billing:8.0.0'
     implementation 'com.google.android.play:review:2.0.2'
+    implementation 'com.google.android.gms:play-services-ads:25.4.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
 }

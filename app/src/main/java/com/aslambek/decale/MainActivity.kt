@@ -11,6 +11,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -23,15 +24,18 @@ class MainActivity : ComponentActivity() {
 
     lateinit var web: WebView
     lateinit var billing: BillingHelper
+    lateinit var banner: BannerHelper
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        val root = FrameLayout(this).apply { setBackgroundColor(0xFF0B0F1A.toInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0B0F1A.toInt()) }
         web = WebView(this).apply { setBackgroundColor(0xFF0B0F1A.toInt()) }
-        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val adBox = FrameLayout(this).apply { visibility = android.view.View.GONE; setBackgroundColor(0xFF0B0F1A.toInt()) }
+        root.addView(adBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -55,6 +59,7 @@ class MainActivity : ComponentActivity() {
         }
 
         Reminders.createChannel(this)
+        banner = BannerHelper(this, adBox)
         billing = BillingHelper(this) { premium -> notifyPremium(premium) }
         web.addJavascriptInterface(Bridge(this), "Android")
         web.loadUrl("file:///android_asset/index.html")
@@ -72,6 +77,7 @@ class MainActivity : ComponentActivity() {
         })
 
         billing.start()
+        banner.start()
     }
 
     fun askNotifications() {
@@ -81,16 +87,24 @@ class MainActivity : ComponentActivity() {
     }
 
     fun notifyPremium(premium: Boolean) {
+        banner.setPremium(premium)
         runOnUiThread { web.evaluateJavascript("window.onPremium&&window.onPremium($premium)", null) }
     }
 
     override fun onResume() {
         super.onResume()
         if (::billing.isInitialized) billing.refresh(showResult = false)
+        if (::banner.isInitialized) banner.resume()
+    }
+
+    override fun onPause() {
+        if (::banner.isInitialized) banner.pause()
+        super.onPause()
     }
 
     override fun onDestroy() {
         billing.end()
+        banner.destroy()
         web.destroy()
         super.onDestroy()
     }

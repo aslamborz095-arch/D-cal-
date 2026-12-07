@@ -42,10 +42,11 @@ Tu travailles de nuit, en 12 h, en 3×8 ou en horaires décalés ? Décalé est 
 • Calcul de la paie
 • Export du planning vers Google Agenda, Samsung Agenda, Outlook
 • Analyse du sommeil par type de poste, historique 30 jours
+• Zéro publicité
 Mensuel 3,99 € · Annuel 24,99 € · À vie 49,99 €
 
 🔒 TES DONNÉES RESTENT À TOI
-Aucun compte. Aucune pub. Tout reste sur ton téléphone.
+Aucun compte. Ton planning et ton sommeil restent sur ton téléphone. Version gratuite avec une bannière discrète, Premium sans pub.
 
 Pour les infirmiers, aides-soignants, agents de sécurité, policiers, pompiers, ouvriers postés, caristes, chauffeurs, boulangers et tous ceux qui vivent à contre-temps.
 
@@ -68,5 +69,5 @@ Décalé donne des conseils généraux issus de la recherche sur le travail post
 ## Classification / contenu
 - IARC : 3+ (aucun contenu sensible)
 - Public cible : 18+
-- Sécurité des données : aucune donnée collectée ni partagée (stockage local uniquement) ; achats traités par Google Play.
-- Pas de publicité.
+- Annonces : OUI (bannière AdMob, version gratuite).
+- Sécurité des données (SDK Google Mobile Ads) : données collectées ET partagées — « Identifiants de l'appareil ou autres » (identifiant publicitaire), « Activité dans les applis » (interactions), « Infos et performances de l'appli » (plantages, diagnostics) ; finalités : Publicité ou marketing, Analyse, Prévention des fraudes ; chiffrées en transit ; l'utilisateur ne peut pas demander la suppression via l'appli (géré par Google). Aucune autre donnée collectée.

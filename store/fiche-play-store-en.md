@@ -27,9 +27,9 @@ Working nights, 12-hour shifts or rotating 3×8? Décalé is built for you.
 💶 NIGHT PAY (Premium)
 • Night hours, Sunday premiums, bonuses — estimated gross pay, month by month
 
-⭐ PREMIUM: pay calculator, calendar export, sleep analysis. Monthly, yearly (7-day free trial) or lifetime.
+⭐ PREMIUM: no ads, pay calculator, calendar export, sleep analysis. Monthly, yearly (7-day free trial) or lifetime.
 
-🔒 No account. No ads. Your data stays on your phone.
+🔒 No account. Your schedule and sleep data stay on your phone. Free version shows one small banner; Premium is ad-free.
 
 For nurses, care workers, security guards, police, firefighters, factory and warehouse workers, drivers, bakers — everyone living against the clock.
 
